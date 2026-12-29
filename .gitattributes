@@ -1,0 +1,2 @@
+# These files end up in Linux containers, so keep LF line endings on Windows too.
+* text=auto eol=lf

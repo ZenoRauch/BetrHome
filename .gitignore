@@ -1,0 +1,11 @@
+# Machine-specific settings and passwords, written by scripts/install.ps1
+/.env
+# Checkout of Frappe's official Docker setup, fetched by the scripts
+/.frappe_docker/
+# Backups taken before every update
+/backups/
+
+node_modules/
+__pycache__/
+*.pyc
+*.egg-info/
