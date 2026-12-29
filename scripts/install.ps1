@@ -15,8 +15,10 @@ Assert-Prerequisites
 
 $settings = Get-Settings
 if ($settings.Count -eq 0) {
-    & docker volume inspect "${ProjectName}_db-data" --format '{{.Name}}' 2>$null | Out-Null
-    if ($LASTEXITCODE -eq 0) {
+    # Not "volume inspect" with 2>$null: Windows PowerShell 5.1 stops the script on redirected errors.
+    $volumes = @(& docker volume ls --quiet)
+    if ($LASTEXITCODE -ne 0) { throw 'Could not list the Docker volumes. See the output above.' }
+    if ($volumes -contains "${ProjectName}_db-data") {
         throw "There is already a BetrHome database in Docker, but its settings file .env is missing. Restore .env first, because it holds the database password."
     }
     Write-Step 'Writing the settings to .env'
