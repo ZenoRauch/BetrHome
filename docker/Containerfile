@@ -1,0 +1,30 @@
+# syntax=docker/dockerfile:1
+
+# Adds the BetrHome modules on top of the plain Frappe image.
+# The build context is the apps/ folder of this repository.
+ARG BASE_IMAGE=betrhome-base
+FROM ${BASE_IMAGE}
+
+USER frappe
+WORKDIR /home/frappe/frappe-bench
+
+COPY --chown=frappe:0 . /tmp/modules/
+
+RUN set -eu; \
+  modules=""; \
+  for dir in /tmp/modules/*/; do \
+    [ -d "$dir" ] || continue; \
+    name="$(basename "$dir")"; \
+    cp -r "$dir" "apps/$name"; \
+    uv pip install --quiet --python env/bin/python -e "apps/$name"; \
+    if [ -f "apps/$name/package.json" ]; then yarn --cwd "apps/$name" install; fi; \
+    modules="${modules:+$modules,}$name"; \
+  done; \
+  rm -rf /tmp/modules; \
+  if [ -n "$modules" ]; then \
+    ls -1 apps > sites/apps.txt; \
+    rm -rf sites/assets; \
+    ln -s /home/frappe/frappe-bench/assets sites/assets; \
+    bench build --production --apps "$modules"; \
+    rm sites/assets; \
+  fi
